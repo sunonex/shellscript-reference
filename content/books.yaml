@@ -1,24 +1,32 @@
 # 画面の右下に出す「関連書籍」。キーは Amazon の ASIN（商品の ID）。
 # 全ページに、ここに書いた本を順に出す（並びは、書いた順）。
 # リンクは Amazon アソシエイトのもの（tag=sunisland-22）。
+# image は、アフィリエイトリンクを作るツール（SiteStripe など）が出した表紙の URL をそのまま書く（ASIN から作らない）。
 "4797321946":
   title: 入門UNIXシェルプログラミング―シェルの基礎から学ぶUNIXの世界
+  image: https://m.media-amazon.com/images/I/717asKLIdWL._SL300_.jpg
   intro: 当サイトいちおしの一冊。これからシェルスクリプトを勉強しようという人には、この本がレベルアップへの最短ルートになります。読み終わったころには、かなりのレベルになっているはずです。
 "4274064069":
   title: UNIXという考え方―その設計思想と哲学
+  image: https://m.media-amazon.com/images/I/21f9xhTIwUL._SL300_.jpg
   intro: シェルスクリプトの技術を突き詰めていくと、ほとんどの人がこの本に書いてあるような結論にたどり着くはずです。初心者にこそおすすめの UNIX/Linux ユーザ必読の一冊。
 "B07TSZZPWN":
   title: フルスクラッチから1日でCMSを作る シェルスクリプト高速開発手法入門 改訂2版 (アスキードワンゴ)
+  image: https://m.media-amazon.com/images/I/81kmzwL7uQL._SL300_.jpg
   intro: 久しぶりにすごそうなのが出てきました。これは必読です。
 "B0FSL538SW":
   title: ［改訂第4版］Linuxコマンドポケットリファレンス
+  image: https://m.media-amazon.com/images/I/7169oFQhsSL._SL300_.jpg
   intro: 最新の第4版です。コマンドを知らないとシェルスクリプトは書けません。コマンドを広く深く知ることは、シェルスクリプトのレベルアップに直結しています。
 "4873112672":
   title: 詳解 シェルスクリプト
+  image: https://m.media-amazon.com/images/I/51EAPCH56ML._SL300_.jpg
   intro: 信頼できるオライリーの一冊です。初心者でも分かりやすい内容になっているようです。
 "4900900583":
   title: sed & awkプログラミング 改訂版 (A nutshell handbook)
+  image: https://m.media-amazon.com/images/I/81uztdqRO5L._SL300_.jpg
   intro: フィルタに不可欠な sed と awk の解説書。2つを1冊で解説しているので、非常にお得だと思います。
 "4814400705":
   title: プログラミング言語AWK 第2版
+  image: https://m.media-amazon.com/images/I/71TT38xXb0L._SL500_.jpg
   intro: AWK の開発者自身による解説書です。AWK をもっと詳しく学びたい人向けの定番かつ良書。

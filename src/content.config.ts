@@ -29,6 +29,8 @@ const books = defineCollection({
   schema: z.strictObject({
     title: z.string().min(1),
     intro: z.string().min(1),
+    // 表紙の画像。アフィリエイトリンクを作るツール（SiteStripe など）が出した URL を、そのまま書く
+    image: z.string().regex(/^https:\/\/m\.media-amazon\.com\/images\/I\/[\w.%+-]+\.jpg$/),
   }),
 });
 

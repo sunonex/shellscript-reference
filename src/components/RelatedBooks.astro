@@ -2,16 +2,15 @@
 // 画面の右下に追従する「関連書籍」。details なので、JavaScript なしで開閉（ON/OFF）できる。
 // 本の上でホイールを回すと、前後の本に切り替わる（ここだけ JavaScript。回すと自動の切り替えは止まる）
 // リンクは Amazon アソシエイト。広告であることの表示（amazonNotice）は、フッター（Base.astro）に出す
+// 表紙の画像は Amazon のものなので、自分のサイトには置かず、books.yaml の image（SiteStripe の URL）から読み込む
 import { amazonTag } from '../lib/site.mjs';
 
 interface Props {
-  books: { id: string; data: { title: string; intro: string } }[];
+  books: { id: string; data: { title: string; intro: string; image: string } }[];
 }
 
 const { books } = Astro.props;
 const link = (asin: string) => `https://www.amazon.co.jp/dp/${asin}?tag=${amazonTag}`;
-// 表紙の画像は Amazon のものなので、自分のサイトには置かず、Amazon から読み込む
-const cover = (asin: string) => `https://m.media-amazon.com/images/P/${asin}.09.LZZZZZZZ.jpg`;
 ---
 
 {books.length > 0 && (
@@ -21,7 +20,7 @@ const cover = (asin: string) => `https://m.media-amazon.com/images/P/${asin}.09.
       {books.map((book, i) => (
         <li style={`--i:${i}`}>
           <a href={link(book.id)} target="_blank" rel="sponsored noopener" title={book.data.title}>
-            <img src={cover(book.id)} alt={book.data.title} width="160" height="213" decoding="async" />
+            <img src={book.data.image} alt={book.data.title} width="160" height="213" decoding="async" />
           </a>
         </li>
       ))}

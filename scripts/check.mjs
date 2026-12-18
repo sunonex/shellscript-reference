@@ -125,7 +125,11 @@ for (const file of mdFiles) {
   // 関連書籍（content/books.yaml）。書いてある本が、すべてアソシエイトのリンクで出ている
   const booksYaml = parse(readFileSync('content/books.yaml', 'utf8'));
   const wanted = Object.keys(booksYaml);
-  const shownBooks = [...html.matchAll(/<a href="https:\/\/www\.amazon\.co\.jp\/dp\/(\w+)\?tag=sunisland-22" target="_blank" rel="sponsored noopener" title="[^"]*">\s*<img src="https:\/\/m\.media-amazon\.com\/images\/P\/\1\.09\.LZZZZZZZ\.jpg"/g)].map((m) => m[1]);
+  const shownBooks = [...html.matchAll(/<a href="https:\/\/www\.amazon\.co\.jp\/dp\/(\w+)\?tag=sunisland-22" target="_blank" rel="sponsored noopener" title="[^"]*">\s*<img src="(https:\/\/m\.media-amazon\.com\/images\/I\/[^"]+\.jpg)"/g)].map((m) => m[1]);
+  // 表紙の画像は、books.yaml の image（SiteStripe の URL）のとおりに出ている
+  for (const m of html.matchAll(/<a href="https:\/\/www\.amazon\.co\.jp\/dp\/(\w+)\?tag=sunisland-22"[^>]*>\s*<img src="([^"]+)"/g)) {
+    if (booksYaml[m[1]]?.image !== m[2]) report(file, `表紙の画像が books.yaml と違う: ${m[1]}`);
+  }
   // 表紙の画像は Amazon のものなので、自分のサイトに置いていない
   if (existsSync('public/img/books')) report(file, '表紙の画像を自分のサイトに置いている（public/img/books）。Amazon から読み込む決まり');
   // 並びは問わない（Astro が ASIN の順に出す）
