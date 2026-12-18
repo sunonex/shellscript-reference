@@ -4,7 +4,13 @@ UNIX / Linux のコマンドとシェルスクリプトの書き方をまとめ�
 
 公開先: https://sunonex.github.io/shellscript-reference/
 
-[Astro](https://astro.build/) で作った静的サイトで、記事は `content/` の Markdown です。もとは Hugo で作られていて、ページの URL（`/awk.html` の形）は移行前と同じです。
+[Astro](https://astro.build/) で作った静的サイトで、記事は `content/` の Markdown です。もとは Hugo で作られていて（[旧サイト](#旧サイト)）、ページの URL（`/awk.html` の形）は移行前と同じです。
+
+## 旧サイト
+
+もとは `https://shellscript.sunone.me/` で公開していた Hugo 製のサイトです。全ページを移転の案内にして、新しい URL へ 301 で転送しています。旧ドメインは、いずれ手放す予定です。
+
+ページの URL は旧サイトと同じ形（`/awk.html` など）で、`https://shellscript.sunone.me/awk.html` は `https://sunonex.github.io/shellscript-reference/awk.html` に移っています。旧サイトで使っていた Bootstrap、jQuery、highlight.js、Google Fonts、広告の埋め込みは、移行で外しました。
 
 ## 構成
 
