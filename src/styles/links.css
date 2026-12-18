@@ -35,7 +35,7 @@
     color: var(--muted);
     transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
-    &:has(a:hover) {
+    &:has(a:not(:is(a, del) ~ a):hover) {
       border-color: var(--link);
       box-shadow: 0 3px 12px rgb(0 0 0 / 0.12);
       transform: translateY(-2px);
@@ -49,7 +49,7 @@
       color: var(--muted);
       opacity: 0.75;
 
-      &:has(a:hover) {
+      &:has(a:not(:is(a, del) ~ a):hover) {
         border-color: var(--line);
         box-shadow: none;
         transform: none;
@@ -67,7 +67,7 @@
 
       /* 右上の「外部サイト」の札を「リンク切れ」の札にする（グレーのまま。乗せても塗りつぶさない） */
       &::after,
-      &:has(a:hover)::after {
+      &:has(a:not(:is(a, del) ~ a):hover)::after {
         content: "リンク切れ";
         border-color: var(--muted);
         background: none;
@@ -90,7 +90,7 @@
     transition: background-color 0.15s, color 0.15s;
   }
 
-  li:has(a:hover)::after {
+  li:has(a:not(:is(a, del) ~ a):hover)::after {
     background: var(--link);
     color: var(--bg);
   }
@@ -101,7 +101,7 @@
 
     border-left-color: var(--archive);
 
-    &:has(a:hover) {
+    &:has(a:not(:is(a, del) ~ a):hover) {
       border-color: var(--archive);
     }
 
@@ -111,7 +111,7 @@
       color: var(--archive);
     }
 
-    &:has(a:hover)::after {
+    &:has(a:not(:is(a, del) ~ a):hover)::after {
       background: var(--archive);
       color: var(--bg);
     }
@@ -161,6 +161,8 @@
 
   /* 説明の文の中のリンクは、題名とは別に、文の中の普通のリンクにする（改行せず、矢印も付けない） */
   li :is(a, del) ~ a {
+    position: relative; /* カード全体を覆う題名のリンクの ::before より手前に出して、クリックできるようにする */
+    z-index: 1;
     display: inline;
     padding: 0;
     color: var(--link);
