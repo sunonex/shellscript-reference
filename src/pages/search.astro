@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/site.mjs';
+---
+
+<Base title="検索" description="記事の題名・見出し・本文からキーワードで探します。" noindex current="search">
+  <article class="post search">
+    <header class="post-header"><h1>検索</h1></header>
+    <div class="post-body">
+      <form class="search-form" role="search" data-pagefind-ignore>
+        <input type="search" name="q" aria-label="検索語" placeholder="コマンド名やキーワード（例: awk、配列、$?）" autocomplete="off" disabled />
+      </form>
+      <p class="search-status" role="status" aria-live="polite">検索には JavaScript が必要です。</p>
+      <ol class="search-results"></ol>
+    </div>
+  </article>
+</Base>
+
+<script is:inline type="module" data-search data-base={withBase('/pagefind/')}>
+  // 検索は、この端末の中だけで動く（索引は同じサイトの pagefind/ から読む）。検索ページを開いたときだけ読み込む
+  const form = document.querySelector('.search-form');
+  const input = form.elements.q;
+  const status = document.querySelector('.search-status');
+  const list = document.querySelector('.search-results');
+  const base = document.currentScript?.dataset.base ?? new URL('pagefind/', location.href).href;
+  let pagefind;
+  let latest = 0;
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  // 前後の文は、Pagefind が <mark> だけを足した HTML で返す。それ以外のタグは入れない
+  const excerptNode = (html) => {
+    const p = el('p', 'search-excerpt');
+    for (const part of html.split(/(<mark>[\s\S]*?<\/mark>)/)) {
+      const m = part.match(/^<mark>([\s\S]*)<\/mark>$/);
+      const text = new DOMParser().parseFromString(m ? m[1] : part, 'text/html').documentElement.textContent;
+      if (m) p.append(el('mark', '', text));
+      else p.append(text);
+    }
+    return p;
+  };
+
+  async function search(term) {
+    const id = ++latest;
+    list.replaceChildren();
+    term = term.trim();
+    history.replaceState(null, '', term ? `?q=${encodeURIComponent(term)}` : location.pathname);
+    if (!term) {
+      status.textContent = 'キーワードを入力してください。';
+      return;
+    }
+    status.textContent = '検索中…';
+    let found, results;
+    try {
+      found = await pagefind.search(term);
+      results = await Promise.all(found.results.slice(0, 20).map((r) => r.data()));
+    } catch (e) {
+      if (id === latest) status.textContent = `検索できませんでした（${e}）`;
+      return;
+    }
+    if (id !== latest) return;
+    status.textContent = results.length ? `${found.results.length} 件の記事が見つかりました。` : `「${term}」に一致する記事はありません。`;
+    for (const r of results) {
+      const li = el('li', 'search-result');
+      const a = el('a', 'search-title', r.meta.title);
+      a.href = r.url;
+      const h2 = el('h2');
+      h2.append(a);
+      li.append(h2);
+      li.append(excerptNode(r.excerpt));
+      const subs = (r.sub_results ?? []).filter((s) => s.anchor);
+      if (subs.length) {
+        const ul = el('ul', 'search-hits');
+        for (const s of subs.slice(0, 4)) {
+          const hit = el('li');
+          const link = el('a', '', s.title);
+          link.href = s.url;
+          hit.append(link, excerptNode(s.excerpt));
+          ul.append(hit);
+        }
+        li.append(ul);
+      }
+      list.append(li);
+    }
+  }
+
+  form.addEventListener('submit', (e) => e.preventDefault());
+  try {
+    pagefind = await import(`${base}pagefind.js`);
+    await pagefind.options({ baseUrl: base.replace(/pagefind\/$/, '') });
+    input.disabled = false;
+    status.textContent = 'キーワードを入力してください。';
+    let timer;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => search(input.value), 150);
+    });
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) {
+      input.value = q;
+      search(q);
+    } else {
+      input.focus();
+    }
+  } catch {
+    status.textContent = '検索の準備ができませんでした。';
+  }
+</script>

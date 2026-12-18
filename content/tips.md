@@ -24,7 +24,7 @@ update: "2012-03-02"
 > 詳細は、以下を参照。
 >
 > <!-- cards -->
-> - ~~[whatコマンドについて](http://h30499.www3.hp.com/t5/HP-UX%E4%B8%80%E8%88%AC/what%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6/m-p/1178703/highlight/true#M971)~~
+> - [what(1posix) - identify SCCS files（Ubuntu Manpages）](https://manpages.ubuntu.com/manpages/noble/man1/what.1posix.html)
 
 <!-- file: hoge.sh -->
 ```bash
@@ -524,4 +524,4 @@ bar bar
 > この問題に関しては、以下のサイトに詳しくまとめられている。
 >
 > <!-- cards -->
-> - ~~[Solarisの/bin/shの変数の挙動について(サブシェルの問題)](http://blog.goo.ne.jp/cars-kitahefu/e/4190a337427d7a8cfcb5a62f515c6936)~~
+> - [Solarisの/bin/shの変数の挙動について(サブシェルの問題)（Internet Archive）](https://web.archive.org/web/20251106011228/https://blog.goo.ne.jp/cars-kitahefu/e/4190a337427d7a8cfcb5a62f515c6936)

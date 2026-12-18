@@ -5,7 +5,8 @@
 //   - 記事のすべてがトップページの目次に載り、サイトマップにも載っている
 //   - サイト内のリンクと画像、ページ内のリンク（#見出し）が切れていない
 //   - 外部リンクは新しいタブで開く
-//   - JavaScript は、画面の切り替えと Google Analytics だけ
+//   - JavaScript は、画面の切り替えと Google Analytics だけ（検索ページだけ、検索用のスクリプトが 1 つ）
+//   - 検索（Pagefind）: search.html と pagefind/ の配信物がある。検索ページは noindex でサイトマップに入れず、読み込む先は自分のサイトの pagefind/ だけ。記事に検索のスクリプトはない
 //   - 外部の CSS、フォント、スクリプトを読み込んでいない
 //   - 依存パッケージのバージョンが固定されている
 //   - 404 ページがある
@@ -159,12 +160,30 @@ for (const page of sitemap) if (page !== 'index.html' && !existsSync(join('dist'
 
 if (!existsSync('dist/404.html')) report('404.html', 'ない');
 
+// 検索（Pagefind）
+for (const f of ['search.html', 'pagefind/pagefind.js', 'pagefind/pagefind-entry.json', 'pagefind/pagefind-worker.js']) if (!existsSync(join('dist', f))) report(f, '検索に要るファイルがない');
+if (!readdirSync('dist/pagefind', { recursive: true }).some((f) => String(f).endsWith('.pf_index'))) report('pagefind/', '索引がない');
+if (!readdirSync('dist/pagefind').some((f) => f.endsWith('.wasm') || f.endsWith('.pagefind'))) report('pagefind/', 'WebAssembly がない');
+if (existsSync('dist/search.html')) {
+  const searchHtml = read('search.html');
+  if (!searchHtml.includes('<meta name="robots" content="noindex"')) report('search.html', 'noindex になっていない');
+  if (sitemap.has('search.html')) report('sitemap.xml', '検索ページが入っている');
+  if (searchHtml.includes('data-pagefind-body')) report('search.html', '検索ページが索引の対象になっている');
+  const scriptTag = searchHtml.match(/<script\b[^>]*data-search[^>]*>/)?.[0] ?? '';
+  if (!scriptTag.includes(`data-base="${basePath}/pagefind/"`)) report('search.html', '検索用のスクリプトの読み込み先が、自分のサイトの pagefind/ ではない');
+}
+// 記事と 404 は、検索を索引にしない。索引の対象は記事の本文だけ（検索ページ自身、404、トップページは入れない）
+for (const f of ['404.html', 'index.html']) if (read(f).includes('data-pagefind-body')) report(f, '索引の対象になっている');
+const pfMeta = JSON.parse(readFileSync('dist/pagefind/pagefind-entry.json', 'utf8'));
+const indexedPages = Object.values(pfMeta.languages ?? {}).reduce((n, l) => n + l.page_count, 0);
+if (indexedPages !== mdFiles.length) report('pagefind/', `索引の記事数が合わない: 索引 ${indexedPages} / md ${mdFiles.length}`);
+
 // public/ のファイル（Google の確認用 HTML など）はそのまま配信するので、確認しない
 const generated = htmlFiles.filter((f) => !existsSync(join('public', f)));
 for (const file of generated) {
   const html = read(file);
-  // OGP（404 は検索に載せないので除く）
-  if (file !== '404.html') {
+  // OGP（404 と検索ページは検索に載せないので除く）
+  if (file !== '404.html' && file !== 'search.html') {
     const meta = (attr, name) => decode(html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1] ?? '');
     for (const name of ['og:site_name', 'og:type', 'og:title', 'og:description', 'og:url', 'og:image', 'og:locale', 'og:image:width', 'og:image:height', 'og:image:alt']) {
       if (!meta('property', name)) report(file, `OGP がない: ${name}`);
@@ -187,7 +206,9 @@ for (const file of generated) {
   if ((html.match(booksWheel)?.length ?? 0) !== (html.includes('<details class="books"') ? 1 : 0)) report(file, '関連書籍のスクリプトが、関連書籍のあるページに1つだけになっていない');
   const crumbCount = html.match(crumbs)?.length ?? 0;
   if (crumbCount !== (html.includes('class="crumbs"') ? 1 : 0)) report(file, '現在位置のスクリプトが、記事ページに1つだけになっていない');
-  if (/<script\b/i.test(html.replace(analytics, '').replace(theme, '').replace(crumbs, '').replace(booksWheel, ''))) report(file, 'script タグがある');
+  const search = /<script\b[^>]*data-search[^>]*>[\s\S]*?<\/script>/g;
+  if ((html.match(search)?.length ?? 0) !== (file === 'search.html' ? 1 : 0)) report(file, '検索のスクリプトが、検索ページに1つだけになっていない');
+  if (/<script\b/i.test(html.replace(analytics, '').replace(theme, '').replace(crumbs, '').replace(booksWheel, '').replace(search, ''))) report(file, 'script タグがある');
   // 軽さを保つための決まり（CSS は HTML に埋め込まれる）
   const external =
     /<link\b[^>]*rel="(?:stylesheet|preconnect|preload)"[^>]*href="(?:https?:)?\/\//i.test(html) ||

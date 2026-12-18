@@ -16,7 +16,7 @@ interface Props {
   published?: string;
   modified?: string;
   /** ヘッダーで強調するリンク */
-  current?: 'index' | 'about';
+  current?: 'index' | 'about' | 'search';
 }
 
 const { title, description, type = 'website', noindex, current, published, modified } = Astro.props;
@@ -78,6 +78,7 @@ const years = `${since.slice(0, 4)}–${new Date().getFullYear()}`;
         <nav aria-label="サイト内">
           <a href={withBase('/#index')} aria-current={current === 'index' ? 'page' : undefined}>Index</a>
           <a href={withBase('/about.html')} aria-current={current === 'about' ? 'page' : undefined}>About</a>
+          <a href={withBase('/search.html')} aria-current={current === 'search' ? 'page' : undefined}>検索</a>
         </nav>
       </div>
       <slot name="crumbs" />

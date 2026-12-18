@@ -54,7 +54,7 @@ const description = page.data.description && page.data.description !== page.data
         </nav>
       )}
     </header>
-    <div class="post-body" set:html={body} />
+    <div class="post-body" data-pagefind-body set:html={body} />
     {links && (
       <footer class="post-end">
         <section class="links" aria-labelledby="links-title">

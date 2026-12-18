@@ -95,6 +95,32 @@
     color: var(--bg);
   }
 
+  /* Internet Archive の保存先（元のページはリンク切れ）のカードは、琥珀色にして、右上の札を「アーカイブ」にする。通常のカードや、リンク切れのグレーと見分けるため */
+  li:has(a[href*="web.archive.org/"]) {
+    --archive: light-dark(#b45309, #f59e0b);
+
+    border-left-color: var(--archive);
+
+    &:has(a:hover) {
+      border-color: var(--archive);
+    }
+
+    &::after {
+      content: "アーカイブ ↗";
+      border-color: var(--archive);
+      color: var(--archive);
+    }
+
+    &:has(a:hover)::after {
+      background: var(--archive);
+      color: var(--bg);
+    }
+
+    a:hover {
+      color: var(--archive);
+    }
+  }
+
   li a {
     display: block;
     color: var(--text);

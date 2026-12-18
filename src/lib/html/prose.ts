@@ -46,3 +46,10 @@ export const addHeadingAnchors = (html: string) =>
     /<h([2-4]) id="([^"]+)">([\s\S]*?)<\/h\1>/g,
     (_, level: string, id: string, text: string) => `<h${level} id="${id}">${text}<a class="anchor" href="#${id}" aria-label="この見出しへのリンク"></a></h${level}>`,
   );
+
+/**
+ * 引用の出典。引用の最後の段落が「── 」で始まるとき、その段落を出典（footer）にする。
+ * 書き方: 引用の最後に `> ── [ページの題名](URL)`。「──」は見た目（CSS）で付けるので、ここでは外す
+ */
+export const markQuoteSources = (html: string) =>
+  html.replace(/<p>──\s*([\s\S]*?)<\/p>(\s*)<\/blockquote>/g, '<footer class="quote-source">$1</footer>$2</blockquote>');

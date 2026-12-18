@@ -8,12 +8,47 @@
     background: var(--subtle);
     color: var(--muted);
 
+    /* 普通の引用は、左上に大きな引用符を置く（囲みには付けない）。左の太線は、引用符が代わりをするので外す */
+    &:not(.callout) {
+      position: relative;
+      padding: 0.4em 1.25rem 0.4em 3.6rem;
+      border-left: 0;
+      border-radius: 8px;
+
+      &::before {
+        content: "\201C";
+        position: absolute;
+        top: 0.25rem;
+        left: 0.9rem;
+        color: var(--link);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 4rem;
+        line-height: 1;
+        opacity: 0.55;
+      }
+    }
+
     > :first-child {
       margin-top: 0.6em;
     }
 
     > :last-child {
       margin-bottom: 0.6em;
+    }
+
+    /* 出典。引用の下に、右寄せで「── 題名」（「──」は、ここで付ける） */
+    .quote-source {
+      margin-top: 0.4em;
+      font-size: 0.85rem;
+      text-align: right;
+
+      &::before {
+        content: "── ";
+      }
+
+      a {
+        color: var(--muted);
+      }
     }
   }
 

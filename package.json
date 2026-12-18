@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist && rm -f dist/pagefind/pagefind-ui.* dist/pagefind/pagefind-modular-ui.* dist/pagefind/pagefind-component-ui.* dist/pagefind/pagefind-highlight.js",
     "preview": "astro preview",
     "check": "node scripts/check.mjs",
     "lint": "node scripts/lint.mjs",
@@ -19,6 +19,7 @@
     "astro": "7.5.1"
   },
   "devDependencies": {
+    "pagefind": "1.6.0",
     "yaml": "2.9.1"
   },
   "overrides": {
