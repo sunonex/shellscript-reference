@@ -8,9 +8,9 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* 色は light-dark(明るい画面, 暗い画面)。OS の設定に合わせ、背景のダブルクリックで切り替えられる */
+/* 色は light-dark(明るい画面, 暗い画面)。初めは必ず明るい画面（OS の設定には合わせない）。背景のダブルクリックで暗い画面に切り替わる */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --text: light-dark(#24292f, #d1d5db);
   --muted: light-dark(#6b7280, #9ca3af);
   --link: light-dark(#1d4ed8, #8ab4ff);
@@ -25,10 +25,6 @@
   --sans: system-ui, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
   /* 日本語（コメントなど）は Source Code Pro にないので、システムの日本語フォントになる */
   --mono: 'Source Code Pro', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, 'Hiragino Sans', 'Yu Gothic', monospace;
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
 }
 
 :root[data-theme='dark'] {

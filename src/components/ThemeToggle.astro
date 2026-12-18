@@ -6,8 +6,6 @@
 <script is:inline data-theme-toggle>
   (function () {
     const root = document.documentElement;
-    const dark = matchMedia('(prefers-color-scheme: dark)');
-    const system = () => (dark.matches ? 'dark' : 'light');
     // 余白をクリックしたときの対象。文字、リンク、入力欄の上では切り替えない
     const isBackground = (node) => node.matches('html, body, main, header, footer, article');
 
@@ -16,7 +14,8 @@
       try {
         saved = localStorage.getItem('theme');
       } catch {}
-      if (saved) root.dataset.theme = saved;
+      // 初めは明るい画面。暗い画面にしたときだけ覚える
+      if (saved === 'dark') root.dataset.theme = 'dark';
       else delete root.dataset.theme;
     };
     apply();
@@ -29,12 +28,13 @@
     });
     document.addEventListener('dblclick', (event) => {
       if (!isBackground(event.target)) return;
-      const next = (root.dataset.theme || system()) === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = next;
-      // OS の設定と同じ方に戻したら記憶を消し、また OS に合わせる
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      if (next === 'dark') root.dataset.theme = 'dark';
+      else delete root.dataset.theme;
+      // 明るい画面に戻したら記憶を消す（初めの状態に戻る）
       try {
-        if (next === system()) localStorage.removeItem('theme');
-        else localStorage.setItem('theme', next);
+        if (next === 'dark') localStorage.setItem('theme', 'dark');
+        else localStorage.removeItem('theme');
       } catch {}
     });
   })();
