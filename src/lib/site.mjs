@@ -32,7 +32,7 @@ export const indexGroups = [
     slugs: [
       'tutorial', 'command', 'tips', 'variable', 'array', 'input_output', 'if_and_test', 'for', 'while', 'case',
       'function', 'parameter', 'exit_status', 'signal_and_trap', 'filter_sed', 'filter_etc', 'date',
-      'character_code', 'debug', 'awk',
+      'character_code', 'debug', 'awk', 'symbols',
     ],
   },
   { slugs: ['library'], deprecated: true },

@@ -2,7 +2,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// 記事。URL は /slug.html（移行前と同じ）。下書きの symbols.md_ は拡張子が違うので読まない
+// 記事。URL は /slug.html（移行前と同じ）
 const pages = defineCollection({
   loader: glob({ base: './content', pattern: '*.md' }),
   // front matter の決まり。違反するとビルドが失敗する
