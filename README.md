@@ -2,9 +2,25 @@
 
 UNIX / Linux のコマンドとシェルスクリプトの書き方をまとめたリファレンスサイトのソースです。
 
-公開先: https://sunonex.github.io/shellscript-reference/
+公開先: <https://sunonex.github.io/shellscript-reference/>
 
 [Astro](https://astro.build/) で作った静的サイトで、記事は `content/` の Markdown です。もとは Hugo で作られていて（[旧サイト](#旧サイト)）、ページの URL（`/awk.html` の形）は移行前と同じです。
+
+## 沿革
+
+最初の記事の公開は 2005 年です。当時は UNIX（sh）でも動くことを意識して書いていて、その名残は「このサイトの歴史的遺産」として今も残しています。
+
+| 年月 | できごと |
+| :--- | :--- |
+| 2005 | 記事の公開を始める（HTML で書いていた） |
+| 2016.02 | HTML から Markdown に書き直し、[Hugo](https://gohugo.io/) で生成するようにした |
+| 2017.02 | 新しいサーバに移行 |
+| 2018.02 | HTTPS 化 |
+| 2018.04 | Blog を Tumblr から Scrapbox に移した |
+| 2026.12.18 | AI（Claude）を使って、Hugo から Astro で作り直した |
+| 2026.12.19 | 閉鎖予定だったが、GitHub Pages で公開を続けることにした（URL が変わった） |
+
+サイト上の詳しい変更履歴は、トップページの下にあります（`content/home/history.md`）。
 
 ## 旧サイト
 
