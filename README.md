@@ -1,0 +1,51 @@
+# UNIX & Linux コマンド・シェルスクリプト リファレンス
+
+UNIX / Linux のコマンドとシェルスクリプトの書き方をまとめたリファレンスサイトのソースです。
+
+公開先: https://sunonex.github.io/shellscript-reference/
+
+[Astro](https://astro.build/) で作った静的サイトで、記事は `content/` の Markdown です。もとは Hugo で作られていて、ページの URL（`/awk.html` の形）は移行前と同じです。
+
+## 構成
+
+| 場所 | 内容 |
+| :--- | :--- |
+| `content/*.md` | 記事（YAML の front matter つきの Markdown） |
+| `content/links/` | 記事ごとの「関連リンク」 |
+| `content/home/history.md` | トップページの変更履歴 |
+| `src/` | ページ、レイアウト、スタイル、本文の加工 |
+| `scripts/check.mjs` | ビルド結果を Markdown と照合する確認（移行前の URL と見出しのアンカーも調べる） |
+| `scripts/lint.mjs`、`prh.yml` | 表記ゆれの検査 |
+
+サイトの名前や説明文などは `src/lib/site.mjs` にまとめています。
+
+## 使い方
+
+Node.js 22.23.4 以上が必要です。
+
+```sh
+npm install
+npm run dev       # 開発用サーバー
+npm run build     # dist/ に書き出す（検索の索引も作る）
+npm run preview   # 書き出した結果を見る
+npm run verify    # ビルド、確認、表記ゆれの検査
+```
+
+## 作り
+
+- 外部の CSS、フォント、JavaScript のライブラリは読み込みません。
+- JavaScript は、明るい/暗い画面の切り替え、目次の現在位置の追従、検索ページだけに使っています。
+- 検索は [Pagefind](https://pagefind.app/) で、ビルド時に作った索引をブラウザの中で引きます。
+- `main` への push のたびに、GitHub Actions がビルドと確認をして GitHub Pages に公開します。
+
+## 記事の書き方
+
+記事は `content/slug.md` です（slug は半角の英数字と `_` `-`）。URL は `/slug.html` になります。ファイル名と front matter の `slug` は同じにします。
+
+```yaml
+---
+title: 記事の題名
+slug: slug
+date: 2015-12-30T02:32:07+09:00
+---
+```
