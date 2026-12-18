@@ -26,6 +26,12 @@ import { withBase } from '../lib/site.mjs';
   let pagefind;
   let latest = 0;
 
+  // 記事に飛んだとき、検索語を目立たせる（記事側の script が、この印がある時だけ pagefind-highlight.js を読む）
+  const withTerm = (url, term) => {
+    const u = new URL(url, location.href);
+    u.searchParams.set('pagefind-highlight', term);
+    return u.pathname + u.search + u.hash;
+  };
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -56,30 +62,52 @@ import { withBase } from '../lib/site.mjs';
     status.textContent = '検索中…';
     let found, results;
     try {
-      found = await pagefind.search(term);
-      results = await Promise.all(found.results.slice(0, 20).map((r) => r.data()));
+      // Pagefind は記号を無視する（`$1` が `1` になり、10 や 100000 にも当たる。`$?` や `[[` は何も当たらない）。
+      // 記号を含む検索語は、記号を除いた語（記号だけなら全記事）で絞ってから、そのままの文字が本文にある記事だけにする
+      const literal = /[^\p{L}\p{N}\s]/u.test(term);
+      found = await pagefind.search(literal ? term.replace(/[^\p{L}\p{N}\s]/gu, ' ').trim() || null : term);
+      results = await Promise.all(found.results.map((r) => r.data()));
+      if (literal) {
+        const lower = term.toLowerCase();
+        const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        // Pagefind の raw_content は、語の切れ目にゼロ幅スペース（U+200B）が入っているので外す
+        for (const r of results) r.plain = r.raw_content.replace(/\u200b/g, '');
+        results = results.filter((r) => r.plain.toLowerCase().includes(lower));
+        for (const r of results) {
+          // 見出しごとの結果は作れないので、本文の中で語が出てくる所を、前後の文つきで 3 か所まで出す
+          const text = r.plain;
+          const at = [];
+          for (let i = text.toLowerCase().indexOf(lower); i >= 0 && at.length < 3; i = text.toLowerCase().indexOf(lower, i + lower.length)) at.push(i);
+          const snip = (i) => `${i > 40 ? '…' : ''}${esc(text.slice(Math.max(0, i - 40), i))}<mark>${esc(text.slice(i, i + term.length))}</mark>${esc(text.slice(i + term.length, i + term.length + 60))}…`;
+          r.excerpt = snip(at[0]);
+          r.sub_results = at.slice(1).map((i) => ({ title: '', url: r.url, anchor: true, excerpt: snip(i) }));
+        }
+      }
     } catch (e) {
       if (id === latest) status.textContent = `検索できませんでした（${e}）`;
       return;
     }
     if (id !== latest) return;
-    status.textContent = results.length ? `${found.results.length} 件の記事が見つかりました。` : `「${term}」に一致する記事はありません。`;
-    for (const r of results) {
+    status.textContent = results.length ? `${results.length} 件の記事が見つかりました。` : `「${term}」に一致する記事はありません。`;
+    for (const r of results.slice(0, 20)) {
       const li = el('li', 'search-result');
       const a = el('a', 'search-title', r.meta.title);
-      a.href = r.url;
+      a.href = withTerm(r.url, term);
       const h2 = el('h2');
       h2.append(a);
       li.append(h2);
       li.append(excerptNode(r.excerpt));
-      const subs = (r.sub_results ?? []).filter((s) => s.anchor);
+      const subs = r.sub_results ?? [];
       if (subs.length) {
         const ul = el('ul', 'search-hits');
         for (const s of subs.slice(0, 4)) {
           const hit = el('li');
-          const link = el('a', '', s.title);
-          link.href = s.url;
-          hit.append(link, excerptNode(s.excerpt));
+          if (s.title) {
+            const link = el('a', '', s.title);
+            link.href = withTerm(s.url, term);
+            hit.append(link);
+          }
+          hit.append(excerptNode(s.excerpt));
           ul.append(hit);
         }
         li.append(ul);

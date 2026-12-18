@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist && rm -f dist/pagefind/pagefind-ui.* dist/pagefind/pagefind-modular-ui.* dist/pagefind/pagefind-component-ui.* dist/pagefind/pagefind-highlight.js",
+    "build": "astro build && pagefind --site dist && rm -f dist/pagefind/pagefind-ui.* dist/pagefind/pagefind-modular-ui.* dist/pagefind/pagefind-component-ui.*",
     "preview": "astro preview",
     "check": "node scripts/check.mjs",
     "lint": "node scripts/lint.mjs",

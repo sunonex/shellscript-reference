@@ -161,7 +161,7 @@ for (const page of sitemap) if (page !== 'index.html' && !existsSync(join('dist'
 if (!existsSync('dist/404.html')) report('404.html', 'ない');
 
 // 検索（Pagefind）
-for (const f of ['search.html', 'pagefind/pagefind.js', 'pagefind/pagefind-entry.json', 'pagefind/pagefind-worker.js']) if (!existsSync(join('dist', f))) report(f, '検索に要るファイルがない');
+for (const f of ['search.html', 'pagefind/pagefind.js', 'pagefind/pagefind-entry.json', 'pagefind/pagefind-worker.js', 'pagefind/pagefind-highlight.js']) if (!existsSync(join('dist', f))) report(f, '検索に要るファイルがない');
 if (!readdirSync('dist/pagefind', { recursive: true }).some((f) => String(f).endsWith('.pf_index'))) report('pagefind/', '索引がない');
 if (!readdirSync('dist/pagefind').some((f) => f.endsWith('.wasm') || f.endsWith('.pagefind'))) report('pagefind/', 'WebAssembly がない');
 if (existsSync('dist/search.html')) {
@@ -206,9 +206,11 @@ for (const file of generated) {
   if ((html.match(booksWheel)?.length ?? 0) !== (html.includes('<details class="books"') ? 1 : 0)) report(file, '関連書籍のスクリプトが、関連書籍のあるページに1つだけになっていない');
   const crumbCount = html.match(crumbs)?.length ?? 0;
   if (crumbCount !== (html.includes('class="crumbs"') ? 1 : 0)) report(file, '現在位置のスクリプトが、記事ページに1つだけになっていない');
+  const highlight = /<script\b[^>]*data-highlight[^>]*>[\s\S]*?<\/script>/g;
+  if ((html.match(highlight)?.length ?? 0) !== (html.includes('class="crumbs"') ? 1 : 0)) report(file, '検索語のハイライトのスクリプトが、記事ページに1つだけになっていない');
   const search = /<script\b[^>]*data-search[^>]*>[\s\S]*?<\/script>/g;
   if ((html.match(search)?.length ?? 0) !== (file === 'search.html' ? 1 : 0)) report(file, '検索のスクリプトが、検索ページに1つだけになっていない');
-  if (/<script\b/i.test(html.replace(analytics, '').replace(theme, '').replace(crumbs, '').replace(booksWheel, '').replace(search, ''))) report(file, 'script タグがある');
+  if (/<script\b/i.test(html.replace(analytics, '').replace(theme, '').replace(crumbs, '').replace(booksWheel, '').replace(search, '').replace(highlight, ''))) report(file, 'script タグがある');
   // 軽さを保つための決まり（CSS は HTML に埋め込まれる）
   const external =
     /<link\b[^>]*rel="(?:stylesheet|preconnect|preload)"[^>]*href="(?:https?:)?\/\//i.test(html) ||

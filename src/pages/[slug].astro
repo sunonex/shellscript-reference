@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import { forPage } from '../lib/html';
 import { labelHosts } from '../lib/html/links';
 import { getPages, type Page } from '../lib/pages';
+import { withBase } from '../lib/site.mjs';
 import { excerpt } from '../lib/text';
 
 export async function getStaticPaths() {
@@ -66,6 +67,30 @@ const description = page.data.description && page.data.description !== page.data
   </article>
   <RelatedBooks books={books} />
 </Base>
+
+<script is:inline data-highlight data-src={withBase('/pagefind/pagefind-highlight.js')}>
+  // 検索結果から来たとき（?pagefind-highlight=語）だけ、本文の検索語を目立たせる。ふだんは何も読み込まない
+  if (location.search.includes('pagefind-highlight=')) {
+    // pagefind-highlight.js は ES モジュール（export default）なので、import() で読む
+    import(document.currentScript.dataset.src).then((m) => {
+      new m.default({ markContext: '.post-body' });
+      // Esc キー、または色の付いた語を押すと、ハイライトを消す（URL からも検索語を外す）
+      const clear = () => {
+        document.querySelectorAll('mark.pagefind-highlight').forEach((mark) => mark.replaceWith(...mark.childNodes));
+        document.querySelector('.post-body')?.normalize();
+        const url = new URL(location.href);
+        url.searchParams.delete('pagefind-highlight');
+        history.replaceState(null, '', url);
+        document.removeEventListener('keydown', onKey);
+        document.removeEventListener('click', onClick);
+      };
+      const onKey = (e) => e.key === 'Escape' && clear();
+      const onClick = (e) => e.target.closest?.('mark.pagefind-highlight') && clear();
+      document.addEventListener('keydown', onKey);
+      document.addEventListener('click', onClick);
+    });
+  }
+</script>
 
 <script is:inline data-crumbs>
   // 現在位置（題名 > 見出し > 小見出し）をヘッダーの下に出す。スクロール位置から、今読んでいる見出しを決める

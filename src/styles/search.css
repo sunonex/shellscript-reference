@@ -74,3 +74,19 @@
     color: var(--muted);
   }
 }
+
+/* 検索結果から来た記事で、検索語を目立たせる（pagefind-highlight.js が mark を付ける） */
+.post-body mark.pagefind-highlight {
+  /* 蛍光マーカーで文字の下半分をなぞったような見た目 */
+  padding: 0 0.1em;
+  background: linear-gradient(transparent 45%, light-dark(#ffe44d, #a07c00) 45%, light-dark(#ffe44d, #a07c00) 92%, transparent 92%);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* コードブロックは、画面の明るさにかかわらず暗い背景なので、色分けされた文字（コメントなど）が黄色に埋もれる。黒に固定する */
+.post-body pre mark.pagefind-highlight {
+  background: linear-gradient(transparent 20%, #ffe44d 20%, #ffe44d 95%, transparent 95%);
+  color: #000;
+}
