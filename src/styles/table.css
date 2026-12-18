@@ -1,0 +1,36 @@
+.post-body {
+  /* 表は本文の幅いっぱいにそろえ、はみ出すときだけ枠の中で横に動かせる。
+     列の最小幅を 1 文字にしないよう、単語の途中では折り返さない */
+  .table-wrap {
+    margin-block: 1.25em;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: light-dark(#b8bfc8, #4a515c) transparent;
+  }
+
+  table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  :is(th, td) {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line);
+    overflow-wrap: break-word;
+  }
+
+  th {
+    background: var(--subtle);
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--subtle);
+  }
+
+  /* マウスを乗せた行を、うっすら強調する（縞模様の行にも効くよう、リンク色を薄く重ねる） */
+  tbody tr:hover {
+    background: color-mix(in srgb, var(--link) 10%, var(--bg));
+  }
+}

@@ -1,0 +1,50 @@
+.post-body {
+  /* 用語と説明の一覧（オプションの説明など）。左に用語、右に説明を並べる */
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  dt,
+  dd {
+    margin: 0;
+    padding: 0.55rem 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  :is(dt, dd):first-of-type {
+    border-top: 0;
+  }
+
+  /* 表と同じく、1 行おきに薄い背景を敷く。
+     用語は、本文のコード（`-a` など）と同じ見た目で出す */
+  :is(dt, dd):nth-of-type(even) {
+    background: var(--subtle);
+  }
+
+  dt {
+    border-right: 1px solid var(--line);
+    line-height: 1.7;
+
+    /* 入れ替える部分（プロセスID など）は、コードの中でも斜体にして、少し薄くする */
+    em {
+      color: var(--muted);
+      font-style: italic;
+    }
+  }
+
+  /* 画面が狭いときは、用語の下に説明を出す */
+  @media (max-width: 36rem) {
+    dl {
+      grid-template-columns: 1fr;
+    }
+
+    dd {
+      border-top: 0;
+      padding-top: 0.2rem;
+    }
+  }
+}

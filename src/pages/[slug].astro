@@ -1,0 +1,127 @@
+---
+import { getCollection } from 'astro:content';
+import RelatedBooks from '../components/RelatedBooks.astro';
+import Base from '../layouts/Base.astro';
+import { forPage } from '../lib/html';
+import { getPages, type Page } from '../lib/pages';
+import { excerpt } from '../lib/text';
+
+export async function getStaticPaths() {
+  return (await getPages()).map((page) => ({ params: { slug: page.data.slug }, props: { page } }));
+}
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const { rendered } = page;
+if (!rendered) throw new Error(`本文を変換できていない: ${page.id}`);
+
+const html = forPage(rendered.html);
+// 本文の最初の見出し（h1）は、目次と一緒にヘッダーに置く
+const h1End = html.indexOf('</h1>') + '</h1>'.length;
+const heading = html.slice(0, h1End);
+const body = html.slice(h1End);
+const h1Id = heading.match(/<h1[^>]*\sid="([^"]*)"/)?.[1] ?? '';
+const headings = (rendered.metadata?.headings ?? []) as { depth: number; slug: string; text: string }[];
+// 目次は見出し（h2）と小見出し（h3）。移行前の Hugo と同じ
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const linksEntry = (await getCollection('links')).find((entry) => entry.id === page.data.slug);
+const links = linksEntry?.rendered?.html;
+const books = await getCollection('books');
+const description = page.data.description && page.data.description !== page.data.title ? page.data.description : excerpt(body);
+---
+
+<Base title={page.data.title} description={description} type="article" published={page.data.release ?? page.data.date.slice(0, 10)} modified={page.data.update ?? page.data.release ?? page.data.date.slice(0, 10)} current={page.data.slug === 'about' ? 'about' : undefined}>
+  {/* スクロールしたとき、今読んでいる所を「題名 > 見出し > 小見出し」で、ヘッダーの下の行に出す（一番上以外では、ヘッダーを細くして、この行と合わせて元のヘッダーの高さにする）（下のスクリプトが埋める） */}
+  <nav slot="crumbs" class="crumbs" aria-label="現在位置" data-title={page.data.title} data-href={h1Id ? `#${h1Id}` : '#'}>
+    <div class="crumbs-inner"><ol></ol></div>
+  </nav>
+  <article class="post">
+    <header class="post-header">
+      <Fragment set:html={heading} />
+      {toc.length > 0 && (
+        <nav class="toc" aria-labelledby="toc-title">
+          <p class="toc-title" id="toc-title">目次</p>
+          <ol>
+            {toc.map((h) => (
+              <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
+    </header>
+    <div class="post-body" set:html={body} />
+    {links && (
+      <footer class="post-end">
+        <section class="links" aria-labelledby="links-title">
+          <h2 id="links-title">関連リンク</h2>
+          <div set:html={forPage(links)} />
+        </section>
+      </footer>
+    )}
+  </article>
+  <RelatedBooks books={books} />
+</Base>
+
+<script is:inline data-crumbs>
+  // 現在位置（題名 > 見出し > 小見出し）をヘッダーの下に出す。スクロール位置から、今読んでいる見出しを決める
+  (function () {
+    const bar = document.querySelector('.crumbs');
+    if (!bar) return;
+    const list = bar.querySelector('ol');
+    const header = document.querySelector('.site-header');
+    const heads = [...document.querySelectorAll('.post-body :is(h2, h3):not(.callout-title)')].filter((h) => h.id);
+    const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+    let shown = '';
+    const item = (text, href) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = text;
+      li.append(a);
+      return li;
+    };
+    const update = () => {
+      // 見出しへ移動したときに止まる位置（scroll-padding-top と同じ）より上にある、最後の見出しが「今の位置」
+      const line = rem() * 5 + 2;
+      let h2 = null;
+      let h3 = null;
+      for (const h of heads) {
+        if (h.getBoundingClientRect().top > line) break;
+        if (h.tagName === 'H2') {
+          h2 = h;
+          h3 = null;
+        } else {
+          h3 = h;
+        }
+      }
+      // 一番上や、最初の見出しの手前（題名しか出ないとき）は、ふつうのヘッダーだけ。
+      // 見出しまで進んだら、ヘッダーを細くして、現在位置の行を出す（どちらも合計の高さは同じ）
+      const scrolled = scrollY > 1 && Boolean(h2 || h3);
+      const key = scrolled ? [h2?.id, h3?.id].join('|') : '';
+      if (key === shown) return;
+      shown = key;
+      header.classList.toggle('is-slim', scrolled);
+      if (!scrolled) return;
+      const items = [item(bar.dataset.title, bar.dataset.href)];
+      for (const h of [h2, h3]) if (h) items.push(item(h.textContent.trim(), `#${h.id}`));
+      list.replaceChildren(...items);
+    };
+    let waiting = false;
+    const schedule = () => {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(() => {
+        waiting = false;
+        update();
+      });
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    addEventListener('pageshow', schedule);
+    update();
+  })();
+</script>

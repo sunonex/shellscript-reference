@@ -1,0 +1,19 @@
+---
+// Google Analytics。公開先で開いたときだけ読み込み、手元の確認は数えない
+import { analyticsId, siteHost } from '../lib/site.mjs';
+---
+
+<script is:inline data-analytics define:vars={{ id: analyticsId, host: siteHost }}>
+  if (location.hostname === host) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+    document.head.append(script);
+    window.dataLayer = window.dataLayer || [];
+    const gtag = function () {
+      window.dataLayer.push(arguments);
+    };
+    gtag('js', new Date());
+    gtag('config', id);
+  }
+</script>

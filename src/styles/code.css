@@ -1,0 +1,91 @@
+.post-body {
+  /* コードの上のタブ（ファイル名、または Terminal）。色は、Astro（Shiki）が付ける暗い背景に合わせる */
+  .code {
+    /* figure の標準の左右の余白（40px）で、コードブロックが狭くならないようにする */
+    margin: 1.25em 0;
+
+    /* ウィンドウのタイトルバー。左に 3 つの丸、題名（ファイル名、または Terminal）が続く。注意書きの囲みと同じ作り */
+    figcaption {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.4rem 1rem;
+      border-radius: 10px 10px 0 0;
+      background: #373e47;
+      color: #cdd9e5;
+      font: 0.85rem/1.4 var(--mono);
+
+      &::before {
+        content: "";
+        flex: none;
+        width: 0.5rem;
+        height: 0.5rem;
+        margin-right: 1.6rem;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 0.4);
+        box-shadow: 0.8rem 0 rgb(255 255 255 / 0.4), 1.6rem 0 rgb(255 255 255 / 0.4);
+      }
+
+      span {
+        display: block;
+      }
+    }
+
+    pre {
+      margin: 0;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+
+    /* ブロックの下の説明（→ ...）は、ターミナルのステータスバーのようにつなげて出す。
+       バーの上の、文字のない黒い部分は広めにする */
+    &:has(.status) pre {
+      padding-bottom: 1.75rem;
+      border-bottom-right-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    .status {
+      padding: 0.3rem 1.25rem;
+      border-radius: 0 0 10px 10px;
+      background: #eceff2;
+      color: #1f2328;
+      font-size: 0.875rem;
+      line-height: 1.6;
+
+      :is(a, code) {
+        color: inherit;
+      }
+
+      code {
+        background: rgb(0 0 0 / 0.08);
+      }
+    }
+  }
+
+  pre {
+    overflow-x: auto;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    line-height: 1.65;
+    tab-size: 4;
+    /* 横スクロールバーは細くし、暗い背景に合う色にする */
+    scrollbar-width: thin;
+    scrollbar-color: #6b7685 transparent;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+  }
+
+  pre code {
+    font-size: 0.9rem;
+  }
+
+  :not(pre) > code {
+    padding: 0.1em 0.4em;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--brand) 10%, transparent);
+  }
+}

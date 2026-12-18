@@ -1,0 +1,59 @@
+/* 記事 */
+:is(.post-header, .post-body) :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.post-header h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.1rem);
+}
+
+.post-body {
+  text-wrap: pretty;
+
+  h2 {
+    margin: 4rem 0 1.25rem;
+    padding: 0.1em 0 0.1em 0.75rem;
+    border-left: 5px solid var(--brand);
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    margin: 2.75rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--line);
+    font-size: 1.25rem;
+  }
+
+  h4 {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.1rem;
+
+    &::before {
+      content: '▍';
+      color: var(--brand);
+    }
+  }
+
+  :is(h5, h6) {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  :is(p, ul, ol, dl, pre, table, blockquote) {
+    margin-block: 1.25em;
+  }
+
+  li {
+    margin-block: 0.3em;
+
+    :is(ul, ol) {
+      margin-block: 0.3em;
+    }
+  }
+
+  dd {
+    margin-left: 1em;
+  }
+}

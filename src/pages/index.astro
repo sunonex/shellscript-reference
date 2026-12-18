@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import RelatedBooks from '../components/RelatedBooks.astro';
+import Base from '../layouts/Base.astro';
+import { getPages, url } from '../lib/pages';
+import { indexGroups, shareImage, shareImageAlt, siteName, withBase } from '../lib/site.mjs';
+
+const pages = new Map((await getPages()).map((page) => [page.data.slug, page]));
+const entries = indexGroups.flatMap((group) =>
+  group.slugs.map((slug) => {
+    const page = pages.get(slug);
+    if (!page) throw new Error(`目次にある記事がない: ${slug}`);
+    return { page, deprecated: group.deprecated ?? false };
+  }),
+);
+const books = await getCollection('books');
+const history = (await getCollection('home')).find((entry) => entry.id === 'history');
+---
+
+<Base>
+  <img class="top-image" src={withBase(shareImage)} width="502" height="664" alt={siteName} fetchpriority="high" decoding="async" />
+  <nav class="toc" id="index" aria-labelledby="toc-title">
+    <p class="toc-title" id="toc-title">目次</p>
+    <ol>
+      {entries.map(({ page, deprecated }) => (
+        <li class="depth-2">
+          {deprecated ? <del><a href={url(page)}>(Deprecated) {page.data.title}</a></del> : <a href={url(page)}>{page.data.title}</a>}
+        </li>
+      ))}
+    </ol>
+  </nav>
+  {history?.rendered && <section class="post-body" set:html={history.rendered.html} />}
+  <RelatedBooks books={books} />
+</Base>

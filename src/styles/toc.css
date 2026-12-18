@@ -1,0 +1,64 @@
+/* トップページ */
+.top-image {
+  display: block;
+  margin: 1.5rem auto 2.5rem;
+  border-radius: 6px;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 0.18);
+}
+
+/* 目次は枠で囲まず、「目次」の文字と一覧を細い縦線で区切る。見出しと小見出しは別々に番号を数える */
+.toc {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-block: 0 3.5rem;
+  line-height: 1.7;
+
+  .toc-title {
+    flex: none;
+    margin: 0;
+    padding-block: 3px;
+    font-weight: bold;
+    letter-spacing: 0.2em;
+  }
+
+  ol {
+    flex: 1;
+    margin: 0;
+    padding: 0 0 0 1rem;
+    border-left: 1px solid var(--line);
+    list-style: none;
+    counter-reset: section subsection;
+  }
+
+  /* 番号の幅をそろえ、折り返した行が番号の下に回らないようにする */
+  li {
+    display: flex;
+    gap: 0.6rem;
+    padding-block: 3px;
+    counter-increment: section;
+    counter-set: subsection 0; /* 小見出しの番号は、見出しごとに 1 から数え直す（counter-reset だと、数え直されない） */
+
+    &::before {
+      content: counter(section);
+      flex: none;
+      min-width: 1.4em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    &.depth-3 {
+      margin-left: 2em;
+      color: var(--muted);
+      counter-increment: subsection;
+      counter-set: none;
+
+      /* 「3.1」のように、見出しの番号を前に付ける */
+      &::before {
+        content: counter(section) "." counter(subsection);
+        min-width: 2.4em;
+      }
+    }
+  }
+}

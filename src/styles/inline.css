@@ -1,0 +1,32 @@
+.post-body {
+  /* キー（Ctrl+c など）は、キーボードのキーの形にする */
+  kbd {
+    display: inline-block;
+    min-width: 1.6em;
+    padding: 0.05em 0.45em;
+    border: 1px solid var(--line);
+    border-bottom-width: 3px;
+    border-radius: 5px;
+    background: var(--bg);
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.12);
+    color: var(--text);
+    font: 0.85em/1.4 var(--mono);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* 暗いタイトルバーと、コードの中（実行例の注記）のキー */
+  :is(figcaption, pre) kbd {
+    border-color: rgb(255 255 255 / 0.3);
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: none;
+    color: inherit;
+  }
+
+  /* 「※」で始まる注記の段落は、背景をグレーにする（「※」の文字は、表示から外している） */
+  p.note {
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    background: var(--subtle);
+  }
+}

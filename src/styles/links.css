@@ -1,0 +1,126 @@
+/* 記事の後ろ */
+.post-end {
+  margin-top: 4rem;
+}
+
+.links {
+  h2 {
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--line);
+    font-size: 1.2rem;
+  }
+
+  /* 1 件ずつをカードにして、画面が広ければ 2 列に並べる。カード全体がリンクになる */
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    grid-auto-rows: 1fr; /* 全部のカードを、一番高いカードの高さにそろえる */
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    margin: 0;
+    padding: 0.8rem 1rem 0.8rem 1.1rem;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--link);
+    border-radius: 8px;
+    background: var(--subtle);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--muted);
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+
+    &:has(a:hover) {
+      border-color: var(--link);
+      box-shadow: 0 3px 12px rgb(0 0 0 / 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* リンク切れ（del）のカードは、色を抜いてグレーにし、題名に取り消し線を引く。赤などの目立つ色は使わない（他のカードより目立たせない） */
+    &:has(del) {
+      border-color: var(--line);
+      border-left-color: var(--muted);
+      background: light-dark(#ececec, #22252b);
+      color: var(--muted);
+      opacity: 0.75;
+
+      &:has(a:hover) {
+        border-color: var(--line);
+        box-shadow: none;
+        transform: none;
+      }
+
+      del {
+        text-decoration-line: line-through;
+        text-decoration-thickness: 1px;
+        text-decoration-color: var(--muted);
+      }
+
+      a {
+        padding-right: 5.5rem; /* 札と題名が重ならないように */
+        color: var(--muted);
+      }
+
+      /* 右上の「↗」を「リンク切れ」の札にする */
+      a::after {
+        content: "リンク切れ";
+        padding: 0 0.5rem;
+        border-radius: 999px;
+        border: 1px solid var(--muted);
+        color: var(--muted);
+        font-size: 0.7rem;
+        line-height: 1.6;
+      }
+    }
+  }
+
+  li a {
+    display: block;
+    color: var(--text);
+    font-weight: bold;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--link);
+    }
+
+    /* 右上の矢印。外部サイトであることを示す */
+    &::after {
+      content: "↗";
+      position: absolute;
+      inset: 0.5rem 0.8rem auto auto;
+      color: var(--muted);
+      font-weight: normal;
+    }
+
+    /* カード全体をクリックできるようにする */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  /* 説明の文の中のリンクは、題名とは別に、文の中の普通のリンクにする（改行せず、矢印も付けない） */
+  li :is(a, del) ~ a {
+    display: inline;
+    padding: 0;
+    color: var(--link);
+    font-size: inherit;
+    font-weight: normal;
+    line-height: inherit;
+    text-decoration: underline;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+}

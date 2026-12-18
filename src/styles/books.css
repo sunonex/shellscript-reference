@@ -1,0 +1,136 @@
+/* 関連書籍。画面の右下に追従する。summary を押すと、たたんだり開いたりできる */
+.books {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  z-index: 5;
+  width: min(14rem, calc(100vw - 2rem));
+  font-size: 0.8rem;
+  line-height: 1.6;
+  text-align: right;
+
+  /* 枠や背景は付けず、表紙だけが浮いて見えるようにする。開閉の札だけ小さく残す */
+  summary {
+    display: inline-block;
+    padding: 0.1rem 0.7rem;
+    border-radius: 999px;
+    background: var(--bg);
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.25);
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* 札の右に、閉じる（×）と開く（▲）の印を出す */
+  summary::after {
+    content: " ▲";
+    font-size: 0.7em;
+  }
+
+  &[open] summary::after {
+    content: " ✕";
+    font-size: 0.85em;
+  }
+
+  summary:hover {
+    color: var(--text);
+  }
+
+  /* 開いているときは、札を表紙の右下に重ねる。たたんだときは札だけが残る */
+  &[open] summary {
+    position: absolute;
+    inset: auto 0.5rem 0.5rem auto;
+    z-index: 1;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  /* 1 冊だけを大きく出し、12 秒ごとに次の本へ切り替える。切り替えは、次の本が現れるのと入れ替わりに前の本が消える（CSS だけ） */
+  ul {
+    position: relative;
+    height: 17.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end;
+    animation: var(--rotate, none) calc(var(--n) * 12s) infinite backwards;
+    animation-delay: calc(var(--i) * 12s);
+  }
+
+  /* カーソルを乗せている間は、切り替えを止める */
+  &:hover li {
+    animation-play-state: paused;
+  }
+
+  /* ホイールで切り替えたあとは、自動の切り替えをやめて、選んだ本だけを出す */
+  &.manual li {
+    animation: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.6s, visibility 0.6s;
+
+    &.is-active {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  li a {
+    display: block;
+    transition: transform 0.15s;
+
+    &:hover {
+      transform: scale(1.04);
+    }
+  }
+
+  img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 17.5rem;
+    border-radius: 3px;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+  }
+
+  /* 2 冊以上のときだけ切り替える。1 冊なら動かさない */
+  ul[style="--n:2"] { --rotate: book-2; }
+  ul[style="--n:3"] { --rotate: book-3; }
+  ul[style="--n:4"] { --rotate: book-4; }
+  ul[style="--n:5"] { --rotate: book-5; }
+  ul[style="--n:6"] { --rotate: book-6; }
+  ul[style="--n:7"] { --rotate: book-7; }
+  ul[style="--n:8"] { --rotate: book-8; }
+  ul[style="--n:9"] { --rotate: book-9; }
+  ul[style="--n:10"] { --rotate: book-10; }
+
+  /* 動きを減らす設定のときは、切り替えずに全部を横に並べる */
+  @media (prefers-reduced-motion: reduce) {
+    ul {
+      display: flex;
+      height: auto;
+      overflow-x: auto;
+    }
+
+    li {
+      position: static;
+      flex: none;
+      height: 11rem;
+      animation: none;
+    }
+  }
+
+  small {
+    display: block;
+    padding: 0.4rem 1rem 0.6rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+}

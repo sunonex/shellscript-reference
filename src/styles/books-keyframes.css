@@ -1,0 +1,64 @@
+/* 関連書籍の切り替えの動き（本の数ごと）。.books の --rotate から使う */
+@keyframes book-2 {
+  0% { opacity: 0; pointer-events: none; visibility: visible; animation-timing-function: linear; }
+  7.50% { opacity: 1; pointer-events: auto; }
+  50.00% { opacity: 1; pointer-events: auto; animation-timing-function: linear; }
+  57.50% { opacity: 0; visibility: visible; pointer-events: none; }
+  57.51%, 100% { opacity: 0; visibility: hidden; }
+}
+@keyframes book-3 {
+  0% { opacity: 0; pointer-events: none; visibility: visible; animation-timing-function: linear; }
+  5.00% { opacity: 1; pointer-events: auto; }
+  33.33% { opacity: 1; pointer-events: auto; animation-timing-function: linear; }
+  38.33% { opacity: 0; visibility: visible; pointer-events: none; }
+  38.34%, 100% { opacity: 0; visibility: hidden; }
+}
+@keyframes book-4 {
+  0% { opacity: 0; pointer-events: none; visibility: visible; animation-timing-function: linear; }
+  3.75% { opacity: 1; pointer-events: auto; }
+  25.00% { opacity: 1; pointer-events: auto; animation-timing-function: linear; }
+  28.75% { opacity: 0; visibility: visible; pointer-events: none; }
+  28.76%, 100% { opacity: 0; visibility: hidden; }
+}
+@keyframes book-5 {
+  0% { opacity: 0; pointer-events: none; visibility: visible; animation-timing-function: linear; }
+  3.00% { opacity: 1; pointer-events: auto; }
+  20.00% { opacity: 1; pointer-events: auto; animation-timing-function: linear; }
+  23.00% { opacity: 0; visibility: visible; pointer-events: none; }
+  23.01%, 100% { opacity: 0; visibility: hidden; }
+}
+@keyframes book-6 {
+  0% { opacity: 0; visibility: visible; animation-timing-function: linear; }
+  2.50% { opacity: 1; }
+  16.67% { opacity: 1; animation-timing-function: linear; }
+  19.17% { opacity: 0; visibility: visible; }
+  19.18%, 100% { opacity: 0; visibility: hidden; }
+}
+@keyframes book-7 {
+  0% { opacity: 0; visibility: visible; animation-timing-function: linear; }
+  2.14% { opacity: 1; }
+  14.29% { opacity: 1; animation-timing-function: linear; }
+  16.43% { opacity: 0; visibility: visible; }
+  16.44%, 100% { opacity: 0; visibility: hidden; }
+}
+@keyframes book-8 {
+  0% { opacity: 0; visibility: visible; animation-timing-function: linear; }
+  1.88% { opacity: 1; }
+  12.50% { opacity: 1; animation-timing-function: linear; }
+  14.38% { opacity: 0; visibility: visible; }
+  14.38%, 100% { opacity: 0; visibility: hidden; }
+}
+@keyframes book-9 {
+  0% { opacity: 0; visibility: visible; animation-timing-function: linear; }
+  1.67% { opacity: 1; }
+  11.11% { opacity: 1; animation-timing-function: linear; }
+  12.78% { opacity: 0; visibility: visible; }
+  12.79%, 100% { opacity: 0; visibility: hidden; }
+}
+@keyframes book-10 {
+  0% { opacity: 0; visibility: visible; animation-timing-function: linear; }
+  1.50% { opacity: 1; }
+  10.00% { opacity: 1; animation-timing-function: linear; }
+  11.50% { opacity: 0; visibility: visible; }
+  11.51%, 100% { opacity: 0; visibility: hidden; }
+}

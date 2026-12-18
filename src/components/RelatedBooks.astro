@@ -1,0 +1,60 @@
+---
+// 画面の右下に追従する「関連書籍」。details なので、JavaScript なしで開閉（ON/OFF）できる。
+// 本の上でホイールを回すと、前後の本に切り替わる（ここだけ JavaScript。回すと自動の切り替えは止まる）
+// リンクは Amazon アソシエイト。広告であることの表示（amazonNotice）は、フッター（Base.astro）に出す
+import { amazonTag } from '../lib/site.mjs';
+
+interface Props {
+  books: { id: string; data: { title: string; intro: string } }[];
+}
+
+const { books } = Astro.props;
+const link = (asin: string) => `https://www.amazon.co.jp/dp/${asin}?tag=${amazonTag}`;
+// 表紙の画像は Amazon のものなので、自分のサイトには置かず、Amazon から読み込む
+const cover = (asin: string) => `https://m.media-amazon.com/images/P/${asin}.09.LZZZZZZZ.jpg`;
+---
+
+{books.length > 0 && (
+  <details class="books" open>
+    <summary>関連書籍</summary>
+    <ul style={`--n:${books.length}`}>
+      {books.map((book, i) => (
+        <li style={`--i:${i}`}>
+          <a href={link(book.id)} target="_blank" rel="sponsored noopener" title={book.data.title}>
+            <img src={cover(book.id)} alt={book.data.title} width="160" height="213" decoding="async" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}
+
+{books.length > 1 && (
+  <script is:inline data-books-wheel>
+    (function () {
+      const box = document.querySelector('.books');
+      if (!box) return;
+      const items = [...box.querySelectorAll('li')];
+      let now = 0;
+      let last = 0;
+      box.addEventListener(
+        'wheel',
+        (event) => {
+          // たたんでいるときは、ページをそのままスクロールさせる
+          if (!box.open) return;
+          event.preventDefault();
+          // 勢いのあるホイールで、何冊も飛ばさない
+          if (Date.now() - last < 500) return;
+          last = Date.now();
+          if (!box.classList.contains('manual')) {
+            now = Math.max(0, items.findIndex((li) => Number(getComputedStyle(li).opacity) > 0.5));
+            box.classList.add('manual');
+          }
+          now = (now + (event.deltaY > 0 ? 1 : -1) + items.length) % items.length;
+          items.forEach((li, i) => li.classList.toggle('is-active', i === now));
+        },
+        { passive: false },
+      );
+    })();
+  </script>
+)}
