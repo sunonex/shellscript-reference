@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import RelatedBooks from '../components/RelatedBooks.astro';
 import Base from '../layouts/Base.astro';
 import { forPage } from '../lib/html';
+import { labelHosts } from '../lib/html/links';
 import { getPages, type Page } from '../lib/pages';
 import { excerpt } from '../lib/text';
 
@@ -58,7 +59,7 @@ const description = page.data.description && page.data.description !== page.data
       <footer class="post-end">
         <section class="links" aria-labelledby="links-title">
           <h2 id="links-title">関連リンク</h2>
-          <div set:html={forPage(links)} />
+          <div set:html={forPage(labelHosts(links))} />
         </section>
       </footer>
     )}

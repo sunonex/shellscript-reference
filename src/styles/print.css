@@ -1,0 +1,54 @@
+/* 見出しへのリンク（#）。マウスを乗せる、キーボードで移動する、スマホ（乗せられない）のときに見せる */
+.post-body .anchor {
+  margin-left: 0.5em;
+  color: var(--muted, currentColor);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+
+  &::before {
+    content: '#';
+  }
+}
+
+.post-body :is(h2, h3, h4):is(:hover, :focus-within) .anchor,
+.post-body .anchor:focus-visible {
+  opacity: 0.6;
+}
+
+@media (hover: none) {
+  .post-body .anchor {
+    opacity: 0.3;
+  }
+}
+
+/* 印刷: 操作用の部品を隠し、色と余白を印刷向きにする */
+@media print {
+  .skip-link,
+  .site-header,
+  .crumbs,
+  .site-footer .notice,
+  .books,
+  [data-books-wheel],
+  .anchor {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  pre,
+  blockquote,
+  figure,
+  table {
+    break-inside: avoid;
+  }
+
+  .post-body a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+}

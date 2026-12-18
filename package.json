@@ -10,6 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "node scripts/check.mjs",
+    "lint": "node scripts/lint.mjs",
+    "verify": "npm run build --silent >/dev/null && npm run check --silent && npm run lint --silent",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {

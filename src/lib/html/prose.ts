@@ -36,3 +36,13 @@ export const wrapTables = (html: string) => html.replace(/<table\b[\s\S]*?<\/tab
 
 /** 画像は、画面に近づいてから読み込む */
 export const lazyImages = (html: string) => html.replace(/<img /g, '<img loading="lazy" ');
+
+/**
+ * 見出し（h2〜h4）の終わりに、その見出しへのリンク（#）を付ける。マウスを乗せたとき（スマホでは常に薄く）出す。
+ * 中身は空で、「#」は CSS が描く（目次や現在位置の文字に混ざらない）。囲みの題名（callout-title）には付けない
+ */
+export const addHeadingAnchors = (html: string) =>
+  html.replace(
+    /<h([2-4]) id="([^"]+)">([\s\S]*?)<\/h\1>/g,
+    (_, level: string, id: string, text: string) => `<h${level} id="${id}">${text}<a class="anchor" href="#${id}" aria-label="この見出しへのリンク"></a></h${level}>`,
+  );

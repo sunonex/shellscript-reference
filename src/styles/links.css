@@ -62,42 +62,67 @@
       }
 
       a {
-        padding-right: 5.5rem; /* 札と題名が重ならないように */
         color: var(--muted);
       }
 
-      /* 右上の「↗」を「リンク切れ」の札にする */
-      a::after {
+      /* 右上の「外部サイト」の札を「リンク切れ」の札にする（グレーのまま。乗せても塗りつぶさない） */
+      &::after,
+      &:has(a:hover)::after {
         content: "リンク切れ";
-        padding: 0 0.5rem;
-        border-radius: 999px;
-        border: 1px solid var(--muted);
+        border-color: var(--muted);
+        background: none;
         color: var(--muted);
-        font-size: 0.7rem;
-        line-height: 1.6;
       }
     }
+  }
+
+  /* 右上の「外部サイト ↗」の札。リンク先が別のサイトであることを示す。カードに乗せると塗りつぶされる */
+  li::after {
+    content: "外部サイト ↗";
+    position: absolute;
+    inset: 0.8rem 0.8rem auto auto;
+    padding: 0 0.55rem;
+    border: 1px solid var(--link);
+    border-radius: 999px;
+    color: var(--link);
+    font-size: 0.7rem;
+    line-height: 1.6;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  li:has(a:hover)::after {
+    background: var(--link);
+    color: var(--bg);
   }
 
   li a {
     display: block;
     color: var(--text);
     font-weight: bold;
+    padding-right: 6.5rem; /* 題名が長くても、右上の「外部サイト」の札と重ならないように */
     font-size: 1rem;
     line-height: 1.5;
     text-decoration: none;
 
     &:hover {
       color: var(--link);
+
+      &::after {
+        color: var(--link);
+      }
     }
 
-    /* 右上の矢印。外部サイトであることを示す */
+    /* 題名の下に、リンク先のドメイン名（data-host。ビルド時に付く） */
     &::after {
-      content: "↗";
-      position: absolute;
-      inset: 0.5rem 0.8rem auto auto;
+      content: attr(data-host);
+      display: block;
+      margin-top: 0.1rem;
       color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
       font-weight: normal;
+      line-height: 1.5;
+      word-break: break-all;
     }
 
     /* カード全体をクリックできるようにする */

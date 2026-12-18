@@ -20,4 +20,13 @@ export const openExternalInNewTab = (html: string) =>
  * 書き方: `- [題名](URL)` の次の行に、字下げして説明。リンク切れは `- ~~[題名](URL)~~`
  */
 export const markCards = (html: string) =>
-  html.replace(/<!-- cards -->\s*<ul>([\s\S]*?)<\/ul>/g, '<div class="links"><ul>$1</ul></div>');
+  labelHosts(html.replace(/<!-- cards -->\s*<ul>([\s\S]*?)<\/ul>/g, '<div class="links"><ul>$1</ul></div>'));
+
+/**
+ * カードの題名のリンクに、リンク先のドメイン名（data-host）を付ける。CSS が題名の下に出す。
+ * 題名のリンクは、`<li>` の直後の `<a>`（リンク切れの `<li><del><a>` には付けない）
+ */
+export const labelHosts = (html: string) =>
+  html.replace(/(<li>\s*<a)(\s[^>]*\bhref="https?:\/\/([^/"?#:]+)[^"]*"[^>]*>)/g, (_, head: string, rest: string, host: string) =>
+    `${head} data-host="${host}"${rest}`,
+  );

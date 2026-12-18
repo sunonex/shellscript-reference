@@ -2,7 +2,7 @@
 import { markCallouts, markNotes } from './callouts';
 import { addCodeTabs, attachStatusBar, brightenShikiComments, captionNotes, highlightTerminal } from './code';
 import { addBasePath, markCards, openExternalInNewTab } from './links';
-import { fixEmptyHeadingIds, lazyImages, markKeys, wrapTables } from './prose';
+import { addHeadingAnchors, fixEmptyHeadingIds, lazyImages, markKeys, wrapTables } from './prose';
 
 /**
  * 加工の順番。上から順に、前の結果を次に渡す。順番を変えると結果が変わる所は、理由を書く。
@@ -13,6 +13,7 @@ const steps: ((html: string) => string)[] = [
   markCards,
   markNotes, // 「※」の段落を注記にする（囲みを作ったあと）
   fixEmptyHeadingIds,
+  addHeadingAnchors, // 見出しの id が決まったあと（囲みの題名には付かない）
   captionNotes, // コードの直前の注記をタイトルに移す（markNotes のあと。タイトルは addCodeTabs が付ける）
   highlightTerminal,
   addCodeTabs,
