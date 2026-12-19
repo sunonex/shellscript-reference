@@ -66,17 +66,16 @@
       mask: none;
       font-size: 0.8rem;
     }
-
-    &[open] summary {
-      inset: auto -0.4rem -0.4rem auto;
-    }
   }
 
-  /* 開いているときは、札を表紙の右下の角に、少し外へはみ出すように重ねる。たたんだときは札だけが残る */
-  &[open] summary {
+  /* 開いているときは、札を表紙の右下の角に、少し外へはみ出すように重ねる（広い画面も狭い画面も同じ位置）。たたんだときは札だけが残る */
+  summary {
     position: absolute;
-    inset: auto -0.4rem -0.4rem auto;
+    inset: auto -0.4rem -0.4rem auto; /* 開いても閉じても同じ位置（閉じたときに飛び上がらない） */
     z-index: 1;
+  }
+
+  &[open] summary {
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(4px);
   }
