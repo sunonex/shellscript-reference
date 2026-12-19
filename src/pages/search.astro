@@ -1,6 +1,10 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import RelatedBooks from '../components/RelatedBooks.astro';
 import { withBase } from '../lib/site.mjs';
+
+const books = await getCollection('books');
 ---
 
 <Base title="検索" description="記事の題名・見出し・本文からキーワードで探します。" noindex current="search">
@@ -14,6 +18,7 @@ import { withBase } from '../lib/site.mjs';
       <ol class="search-results"></ol>
     </div>
   </article>
+  <RelatedBooks books={books} />
 </Base>
 
 <script is:inline type="module" data-search data-base={withBase('/pagefind/')}>

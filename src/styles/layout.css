@@ -175,6 +175,13 @@
   }
 }
 
+main {
+  flex: 1 0 auto;
+  /* 横の auto マージンのせいで内容幅に縮まないように */
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .site-footer {
   margin-top: 6rem;
   border-top: 1px solid var(--line);

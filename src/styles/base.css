@@ -51,6 +51,11 @@ html {
 
 body {
   margin: 0;
+  /* 内容が短くてもフッターを画面の下に置く */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   font: 1rem/1.85 var(--sans);
   color: var(--text);
   background: var(--bg);
