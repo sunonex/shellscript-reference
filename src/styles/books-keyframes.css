@@ -28,35 +28,35 @@
   23.01%, 100% { opacity: 0; visibility: hidden; }
 }
 @keyframes book-6 {
-  0% { opacity: 0; visibility: visible; animation-timing-function: linear; }
+  0% { opacity: 0; visibility: hidden; animation-timing-function: linear; }
   2.50% { opacity: 1; }
   16.67% { opacity: 1; animation-timing-function: linear; }
   19.17% { opacity: 0; visibility: visible; }
   19.18%, 100% { opacity: 0; visibility: hidden; }
 }
 @keyframes book-7 {
-  0% { opacity: 0; visibility: visible; animation-timing-function: linear; }
+  0% { opacity: 0; visibility: hidden; animation-timing-function: linear; }
   2.14% { opacity: 1; }
   14.29% { opacity: 1; animation-timing-function: linear; }
   16.43% { opacity: 0; visibility: visible; }
   16.44%, 100% { opacity: 0; visibility: hidden; }
 }
 @keyframes book-8 {
-  0% { opacity: 0; visibility: visible; animation-timing-function: linear; }
+  0% { opacity: 0; visibility: hidden; animation-timing-function: linear; }
   1.88% { opacity: 1; }
   12.50% { opacity: 1; animation-timing-function: linear; }
   14.38% { opacity: 0; visibility: visible; }
   14.38%, 100% { opacity: 0; visibility: hidden; }
 }
 @keyframes book-9 {
-  0% { opacity: 0; visibility: visible; animation-timing-function: linear; }
+  0% { opacity: 0; visibility: hidden; animation-timing-function: linear; }
   1.67% { opacity: 1; }
   11.11% { opacity: 1; animation-timing-function: linear; }
   12.78% { opacity: 0; visibility: visible; }
   12.79%, 100% { opacity: 0; visibility: hidden; }
 }
 @keyframes book-10 {
-  0% { opacity: 0; visibility: visible; animation-timing-function: linear; }
+  0% { opacity: 0; visibility: hidden; animation-timing-function: linear; }
   1.50% { opacity: 1; }
   10.00% { opacity: 1; animation-timing-function: linear; }
   11.50% { opacity: 0; visibility: visible; }
