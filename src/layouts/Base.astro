@@ -65,6 +65,7 @@ const years = `${since.slice(0, 4)}–${new Date().getFullYear()}`;
     <meta name="twitter:description" content={summary} />
     <meta name="twitter:image" content={image} />
     <link rel="icon" href={withBase('/img/favicon.ico')} />
+    <slot name="head" />
     <ThemeToggle />
     <Analytics />
   </head>

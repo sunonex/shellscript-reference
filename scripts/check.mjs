@@ -7,6 +7,7 @@
 //   - 外部リンクは新しいタブで開く
 //   - JavaScript は、画面の切り替えと Google Analytics だけ（検索ページだけ、検索用のスクリプトが 1 つ）
 //   - 検索（Pagefind）: search.html と pagefind/ の配信物がある。検索ページは noindex でサイトマップに入れず、読み込む先は自分のサイトの pagefind/ だけ。記事に検索のスクリプトはない
+//   - 構造化データ（JSON-LD）は記事ページだけに1つあり、題名・日付・URL が md と合っている
 //   - 外部の CSS、フォント、スクリプトを読み込んでいない
 //   - 依存パッケージのバージョンが固定されている
 //   - 404 ページがある
@@ -105,6 +106,22 @@ for (const file of mdFiles) {
       break;
     }
     from = at + chunk.length;
+  }
+
+  // 構造化データ（JSON-LD）。題名・日付・URL が md と合っている
+  try {
+    const [entry, crumbList] = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '')['@graph'];
+    const pageUrl = `${siteUrl}/${page}`;
+    const published = String(meta.release ?? meta.date.slice(0, 10));
+    const wantedData = [slug === 'about' ? 'AboutPage' : 'TechArticle', meta.title, pageUrl, published, String(meta.update ?? published)];
+    const shownData = [entry['@type'], entry.headline, entry.url, entry.datePublished, entry.dateModified];
+    if (JSON.stringify(wantedData) !== JSON.stringify(shownData)) report(file, `構造化データが md と違う: 期待 ${wantedData} / 表示 ${shownData}`);
+    if (!entry.description || !entry.author?.name) report(file, '構造化データに、説明文か作者がない');
+    if (!existsSync(join('dist', fileOf(entry.image)))) report(file, '構造化データの画像がない');
+    const wantedCrumbs = [[1, siteName, `${siteUrl}/`], [2, meta.title, pageUrl]];
+    if (JSON.stringify(crumbList.itemListElement.map((c) => [c.position, c.name, c.item])) !== JSON.stringify(wantedCrumbs)) report(file, '構造化データのパンくずが違う');
+  } catch (error) {
+    report(file, `構造化データがない、または読めない: ${error.message}`);
   }
 
   // 注意書きと補足の囲み。md の「【注意】【補足】【参考】」の見出しと「注意!」の引用の数だけ、囲み（callout）ができている
@@ -210,7 +227,10 @@ for (const file of generated) {
   if ((html.match(highlight)?.length ?? 0) !== (html.includes('class="crumbs"') ? 1 : 0)) report(file, '検索語のハイライトのスクリプトが、記事ページに1つだけになっていない');
   const search = /<script\b[^>]*data-search[^>]*>[\s\S]*?<\/script>/g;
   if ((html.match(search)?.length ?? 0) !== (file === 'search.html' ? 1 : 0)) report(file, '検索のスクリプトが、検索ページに1つだけになっていない');
-  if (/<script\b/i.test(html.replace(analytics, '').replace(theme, '').replace(crumbs, '').replace(booksWheel, '').replace(search, '').replace(highlight, ''))) report(file, 'script タグがある');
+  // 構造化データは動かないデータなので、記事ページに1つだけ認める
+  const jsonLd = /<script type="application\/ld\+json">[\s\S]*?<\/script>/g;
+  if ((html.match(jsonLd)?.length ?? 0) !== (html.includes('class="crumbs"') ? 1 : 0)) report(file, '構造化データが、記事ページに1つだけになっていない');
+  if (/<script\b/i.test(html.replace(jsonLd, '').replace(analytics, '').replace(theme, '').replace(crumbs, '').replace(booksWheel, '').replace(search, '').replace(highlight, ''))) report(file, 'script タグがある');
   // 軽さを保つための決まり（CSS は HTML に埋め込まれる）
   const external =
     /<link\b[^>]*rel="(?:stylesheet|preconnect|preload)"[^>]*href="(?:https?:)?\/\//i.test(html) ||

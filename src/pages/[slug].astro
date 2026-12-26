@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import JsonLd from '../components/JsonLd.astro';
 import RelatedBooks from '../components/RelatedBooks.astro';
 import Base from '../layouts/Base.astro';
 import { forPage } from '../lib/html';
@@ -34,9 +35,13 @@ const linksEntry = (await getCollection('links')).find((entry) => entry.id === p
 const links = linksEntry?.rendered?.html;
 const books = await getCollection('books');
 const description = page.data.description && page.data.description !== page.data.title ? page.data.description : excerpt(body);
+const published = page.data.release ?? page.data.date.slice(0, 10);
+const modified = page.data.update ?? published;
+const isAbout = page.data.slug === 'about';
 ---
 
-<Base title={page.data.title} description={description} type="article" published={page.data.release ?? page.data.date.slice(0, 10)} modified={page.data.update ?? page.data.release ?? page.data.date.slice(0, 10)} current={page.data.slug === 'about' ? 'about' : undefined}>
+<Base title={page.data.title} description={description} type="article" published={published} modified={modified} current={isAbout ? 'about' : undefined}>
+  <JsonLd slot="head" title={page.data.title} description={description} published={published} modified={modified} about={isAbout} />
   {/* スクロールしたとき、今読んでいる所を「題名 > 見出し > 小見出し」で、ヘッダーの下の行に出す（一番上以外では、ヘッダーを細くして、この行と合わせて元のヘッダーの高さにする）（下のスクリプトが埋める） */}
   <nav slot="crumbs" class="crumbs" aria-label="現在位置" data-title={page.data.title} data-href={h1Id ? `#${h1Id}` : '#'}>
     <div class="crumbs-inner"><ol></ol></div>
